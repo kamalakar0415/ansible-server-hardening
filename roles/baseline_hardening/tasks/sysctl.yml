@@ -1,0 +1,25 @@
+---
+- name: Apply kernel and network settings
+  ansible.posix.sysctl:
+    name: "{{ item.key }}"
+    value: "{{ item.value }}"
+    sysctl_file: /etc/sysctl.d/90-hardening.conf
+    sysctl_set: true
+    state: present
+    reload: true
+  loop: "{{ baseline_hardening_sysctl | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+
+- name: Block filesystems servers do not need
+  ansible.builtin.copy:
+    dest: /etc/modprobe.d/90-hardening-filesystems.conf
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      # Managed by Ansible (baseline_hardening)
+      {% for fs in baseline_hardening_disabled_filesystems %}
+      install {{ fs }} /bin/false
+      blacklist {{ fs }}
+      {% endfor %}
