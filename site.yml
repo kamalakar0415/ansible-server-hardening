@@ -1,0 +1,6 @@
+---
+- name: Apply baseline hardening to Ubuntu servers
+  hosts: all
+  become: true
+  roles:
+    - role: baseline_hardening
