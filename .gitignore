@@ -1,0 +1,5 @@
+inventory/hosts.yml
+*.retry
+.vault_pass*
+__pycache__/
+.ansible/
