@@ -1,0 +1,84 @@
+---
+# Checks that the hardening is actually in effect, not just that files were written.
+- name: Verify baseline hardening
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read the effective sshd configuration
+      ansible.builtin.command: /usr/sbin/sshd -T
+      register: verify_sshd
+      changed_when: false
+
+    - name: Check SSH settings
+      ansible.builtin.assert:
+        that:
+          - "'permitrootlogin no' in verify_sshd.stdout_lines"
+          - "'passwordauthentication no' in verify_sshd.stdout_lines"
+          - "'x11forwarding no' in verify_sshd.stdout_lines"
+          - "'maxauthtries 3' in verify_sshd.stdout_lines"
+        fail_msg: sshd is not running with the hardened settings
+        quiet: true
+
+    - name: Read kernel settings
+      ansible.builtin.command: sysctl -n {{ item }}
+      loop:
+        - net.ipv4.conf.all.accept_redirects
+        - net.ipv4.tcp_syncookies
+        - kernel.kptr_restrict
+        - fs.suid_dumpable
+      register: verify_sysctl
+      changed_when: false
+
+    - name: Check kernel settings
+      ansible.builtin.assert:
+        that:
+          - verify_sysctl.results[0].stdout == '0'
+          - verify_sysctl.results[1].stdout == '1'
+          - verify_sysctl.results[2].stdout == '2'
+          - verify_sysctl.results[3].stdout == '0'
+        fail_msg: kernel settings were not applied
+        quiet: true
+
+    - name: Read firewall status
+      ansible.builtin.command: ufw status verbose
+      register: verify_ufw
+      changed_when: false
+
+    - name: Check the firewall
+      ansible.builtin.assert:
+        that:
+          - "'Status: active' in verify_ufw.stdout"
+          - "'deny (incoming)' in verify_ufw.stdout"
+          - verify_ufw.stdout is search('22/tcp\\s+LIMIT IN')
+        fail_msg: ufw is not active with the expected rules
+        quiet: true
+
+    - name: Read the fail2ban SSH jail
+      ansible.builtin.command: fail2ban-client status sshd
+      register: verify_fail2ban
+      changed_when: false
+
+    - name: Check fail2ban
+      ansible.builtin.assert:
+        that:
+          - "'Status for the jail: sshd' in verify_fail2ban.stdout"
+        fail_msg: the fail2ban sshd jail is not running
+        quiet: true
+
+    - name: Read loaded audit rules
+      ansible.builtin.command: auditctl -l
+      register: verify_audit
+      changed_when: false
+
+    - name: Check audit rules
+      ansible.builtin.assert:
+        that:
+          - verify_audit.stdout is search('-w /etc/passwd -p wa -k identity')
+          - verify_audit.stdout is search('-k sshd')
+        fail_msg: audit rules are not loaded
+        quiet: true
+
+    - name: Report
+      ansible.builtin.debug:
+        msg: "All hardening checks passed on {{ inventory_hostname }}"
