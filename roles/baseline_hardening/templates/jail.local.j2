@@ -1,0 +1,10 @@
+# {{ ansible_managed }}
+[DEFAULT]
+bantime  = {{ baseline_hardening_fail2ban_bantime }}
+findtime = {{ baseline_hardening_fail2ban_findtime }}
+maxretry = {{ baseline_hardening_fail2ban_maxretry }}
+backend  = systemd
+
+[sshd]
+enabled = true
+port    = {{ baseline_hardening_ssh_port }}
