@@ -1,0 +1,26 @@
+---
+# Copy to inventory/hosts.yml and fill in your servers.
+all:
+  children:
+    web:
+      hosts:
+        web-01:
+          ansible_host: 10.0.1.10
+        web-02:
+          ansible_host: 10.0.1.11
+      vars:
+        baseline_hardening_firewall_allowed:
+          - { port: 80, proto: tcp }
+          - { port: 443, proto: tcp }
+    bastion:
+      hosts:
+        bastion-01:
+          ansible_host: 203.0.113.20
+      vars:
+        baseline_hardening_ssh_allow_groups: [sudo]
+  vars:
+    ansible_user: ubuntu
+    baseline_hardening_admin_users:
+      - name: kamal
+        ssh_keys:
+          - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleKeyReplaceMe kamal@laptop"
