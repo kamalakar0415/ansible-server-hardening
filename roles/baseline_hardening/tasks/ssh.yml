@@ -1,4 +1,14 @@
 ---
+# Ubuntu 24.04 starts sshd on demand (socket activation), so this directory may not
+# exist yet; `sshd -t` refuses to validate without it.
+- name: Make sure the sshd privilege separation directory exists
+  ansible.builtin.file:
+    path: /run/sshd
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
 - name: Write the SSH hardening drop-in
   ansible.builtin.template:
     src: sshd_hardening.conf.j2
