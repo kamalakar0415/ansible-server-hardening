@@ -1,0 +1,19 @@
+## {{ ansible_managed }}
+## Watch changes to identity, privilege and SSH configuration.
+-w /etc/passwd -p wa -k identity
+-w /etc/group -p wa -k identity
+-w /etc/shadow -p wa -k identity
+-w /etc/gshadow -p wa -k identity
+-w /etc/sudoers -p wa -k privilege
+-w /etc/sudoers.d/ -p wa -k privilege
+-w /etc/ssh/sshd_config -p wa -k sshd
+-w /etc/ssh/sshd_config.d/ -p wa -k sshd
+
+## Record every use of sudo and su.
+-w /usr/bin/sudo -p x -k privilege_use
+-w /usr/bin/su -p x -k privilege_use
+
+## Track kernel module loading.
+-w /usr/sbin/insmod -p x -k modules
+-w /usr/sbin/modprobe -p x -k modules
+-w /usr/sbin/rmmod -p x -k modules
