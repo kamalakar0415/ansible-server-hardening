@@ -1,0 +1,35 @@
+---
+- name: Check that this is a supported OS
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['distribution'] == 'Ubuntu'
+      - ansible_facts['distribution_major_version'] is version('22', '>=')
+    fail_msg: "baseline_hardening supports Ubuntu 22.04 and newer, not {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}"
+    quiet: true
+
+- name: Install packages
+  ansible.builtin.import_tasks: packages.yml
+
+- name: Configure admin accounts and password policy
+  ansible.builtin.import_tasks: accounts.yml
+
+- name: Harden SSH
+  ansible.builtin.import_tasks: ssh.yml
+
+- name: Apply kernel and network settings
+  ansible.builtin.import_tasks: sysctl.yml
+
+- name: Configure the firewall
+  ansible.builtin.import_tasks: firewall.yml
+  when: baseline_hardening_firewall_enabled
+
+- name: Configure fail2ban
+  ansible.builtin.import_tasks: fail2ban.yml
+
+- name: Configure audit logging
+  ansible.builtin.import_tasks: auditd.yml
+  when: baseline_hardening_auditd_enabled
+
+- name: Configure automatic security updates
+  ansible.builtin.import_tasks: updates.yml
+  when: baseline_hardening_auto_updates
