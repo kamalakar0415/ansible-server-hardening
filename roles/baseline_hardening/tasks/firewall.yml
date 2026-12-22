@@ -1,4 +1,13 @@
 ---
+# ufw loads its own sysctl file when it starts, and that file sets log_martians=0.
+# Keep it in line with our setting so ufw does not silently undo it.
+- name: Stop ufw from overriding martian packet logging
+  ansible.builtin.lineinfile:
+    path: /etc/ufw/sysctl.conf
+    regexp: "^#?\\s*net/ipv4/conf/all/log_martians\\s*="
+    line: "net/ipv4/conf/all/log_martians={{ baseline_hardening_sysctl['net.ipv4.conf.all.log_martians'] | default(0) }}"
+    state: present
+
 - name: Deny inbound traffic by default
   community.general.ufw:
     direction: incoming
