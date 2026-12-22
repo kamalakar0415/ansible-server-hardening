@@ -1,0 +1,55 @@
+---
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: pip install ansible ansible-lint yamllint
+      - name: yamllint
+        run: yamllint .
+      - name: ansible-lint (production profile)
+        run: ansible-lint
+      - name: Syntax check
+        run: ansible-playbook -i ci/inventory.yml site.yml verify.yml --syntax-check
+
+  apply:
+    needs: lint
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    env:
+      ANSIBLE_NOCOLOR: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Ansible
+        run: |
+          pipx install ansible-core
+          ansible-galaxy collection install -r requirements.yml
+
+      - name: Harden this machine (first run)
+        run: ansible-playbook -i ci/inventory.yml site.yml
+
+      - name: Second run must change nothing (idempotence)
+        run: |
+          ansible-playbook -i ci/inventory.yml site.yml | tee second-run.log
+          grep -qE 'changed=0\s+unreachable=0\s+failed=0' second-run.log || { echo "Role is not idempotent"; exit 1; }
+
+      - name: Verify the hardening is in effect
+        run: ansible-playbook -i ci/inventory.yml verify.yml
