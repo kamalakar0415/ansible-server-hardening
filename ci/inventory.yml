@@ -1,0 +1,13 @@
+---
+# Used by CI: harden the GitHub Actions runner itself (a real Ubuntu VM).
+all:
+  hosts:
+    runner:
+      ansible_connection: local
+      ansible_python_interpreter: /usr/bin/python3
+  vars:
+    # Public half of a throwaway key; the private half was never saved.
+    baseline_hardening_admin_users:
+      - name: opsadmin
+        ssh_keys:
+          - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBwMLG5Yqe7VYvA7J7l4rZK12WoIEowzvwJr60ISo4vE ci-throwaway@example"
