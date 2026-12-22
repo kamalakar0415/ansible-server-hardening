@@ -1,0 +1,21 @@
+---
+galaxy_info:
+  role_name: baseline_hardening
+  namespace: kamalakar0415
+  author: Kamalakar Reddy
+  description: Baseline security hardening for Ubuntu servers (SSH, firewall, fail2ban, sysctl, auditd, automatic updates)
+  license: MIT
+  min_ansible_version: "2.15"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - jammy
+        - noble
+  galaxy_tags:
+    - security
+    - hardening
+    - ssh
+    - firewall
+    - ubuntu
+
+dependencies: []
