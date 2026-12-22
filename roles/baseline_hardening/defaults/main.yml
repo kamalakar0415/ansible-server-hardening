@@ -1,0 +1,77 @@
+---
+# Every setting can be overridden per host or group in your inventory.
+
+# --- Packages -------------------------------------------------------------
+baseline_hardening_packages:
+  - openssh-server
+  - ufw
+  - fail2ban
+  - python3-systemd
+  - auditd
+  - audispd-plugins
+  - unattended-upgrades
+  - chrony
+
+# --- SSH ------------------------------------------------------------------
+baseline_hardening_ssh_port: 22
+baseline_hardening_ssh_permit_root_login: "no"
+baseline_hardening_ssh_password_auth: "no"
+baseline_hardening_ssh_max_auth_tries: 3
+baseline_hardening_ssh_client_alive_interval: 300
+baseline_hardening_ssh_client_alive_count_max: 2
+baseline_hardening_ssh_allow_groups: []
+
+# --- Admin accounts (public keys only, no passwords) ----------------------
+# - name: kamal
+#   ssh_keys: ["ssh-ed25519 AAAA... kamal@laptop"]
+baseline_hardening_admin_users: []
+baseline_hardening_admin_group: sudo
+
+# --- Password ageing for local accounts ------------------------------------
+baseline_hardening_pass_max_days: 90
+baseline_hardening_pass_min_days: 1
+baseline_hardening_pass_warn_age: 14
+
+# --- Firewall ---------------------------------------------------------------
+baseline_hardening_firewall_enabled: true
+# Extra inbound ports besides SSH, e.g. [{port: 443, proto: tcp}]
+baseline_hardening_firewall_allowed: []
+
+# --- fail2ban ---------------------------------------------------------------
+baseline_hardening_fail2ban_maxretry: 5
+baseline_hardening_fail2ban_findtime: 10m
+baseline_hardening_fail2ban_bantime: 1h
+
+# --- Kernel / network settings ------------------------------------------------
+baseline_hardening_sysctl:
+  net.ipv4.conf.all.accept_redirects: 0
+  net.ipv4.conf.default.accept_redirects: 0
+  net.ipv4.conf.all.send_redirects: 0
+  net.ipv4.conf.all.accept_source_route: 0
+  net.ipv4.conf.all.rp_filter: 1
+  net.ipv4.conf.all.log_martians: 1
+  net.ipv4.icmp_echo_ignore_broadcasts: 1
+  net.ipv4.tcp_syncookies: 1
+  net.ipv6.conf.all.accept_redirects: 0
+  kernel.kptr_restrict: 2
+  kernel.dmesg_restrict: 1
+  kernel.randomize_va_space: 2
+  fs.protected_hardlinks: 1
+  fs.protected_symlinks: 1
+  fs.suid_dumpable: 0
+
+# Filesystems that servers never need; blocking them shrinks the attack surface.
+baseline_hardening_disabled_filesystems:
+  - cramfs
+  - freevxfs
+  - jffs2
+  - hfs
+  - hfsplus
+
+# --- Audit logging --------------------------------------------------------------
+baseline_hardening_auditd_enabled: true
+
+# --- Automatic security updates ---------------------------------------------------
+baseline_hardening_auto_updates: true
+baseline_hardening_auto_reboot: false
+baseline_hardening_auto_reboot_time: "03:30"
