@@ -1,0 +1,31 @@
+---
+- name: Deny inbound traffic by default
+  community.general.ufw:
+    direction: incoming
+    default: deny
+
+- name: Allow outbound traffic by default
+  community.general.ufw:
+    direction: outgoing
+    default: allow
+
+- name: Allow SSH with rate limiting
+  community.general.ufw:
+    rule: limit
+    port: "{{ baseline_hardening_ssh_port | string }}"
+    proto: tcp
+    comment: ssh
+
+- name: Allow extra inbound ports
+  community.general.ufw:
+    rule: allow
+    port: "{{ item.port | string }}"
+    proto: "{{ item.proto | default('tcp') }}"
+  loop: "{{ baseline_hardening_firewall_allowed }}"
+  loop_control:
+    label: "{{ item.port }}/{{ item.proto | default('tcp') }}"
+
+- name: Turn on logging and enable the firewall
+  community.general.ufw:
+    state: enabled
+    logging: "low"
